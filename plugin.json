@@ -1,0 +1,6 @@
+{
+  "name": "syl-snap",
+  "displayName": "SylSnap",
+  "version": "0.1.0",
+  "description": "Style-agnostic Agent Skill for millisecond-level word-by-word audio-to-subtitle alignment and perceptual onset calibration."
+}
