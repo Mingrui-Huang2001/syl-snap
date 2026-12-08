@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "SylSnap (syl-snap): Style-Agnostic Audio-to-Word Subtitle Alignment Skill"
+message: "If you use SylSnap in your projects, workflows, or content production pipeline, please cite it using these metadata."
+type: software
+authors:
+  - family-names: Huang
+    given-names: Mingrui
+repository-code: "https://github.com/Mingrui-Huang2001/syl-snap"
+url: "https://github.com/Mingrui-Huang2001/syl-snap"
+license: MIT
+version: "0.1.0"
+date-released: "2026-12-08"
+keywords:
+  - agent-skills
+  - subtitle-alignment
+  - faster-whisper
+  - audio-sync
+  - onset-detection
+  - lyric-sync

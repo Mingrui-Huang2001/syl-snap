@@ -1,0 +1,13 @@
+# SylSnap (syl-snap)
+
+> Style-agnostic AI Agent Skill for millisecond-level word-by-word audio-to-subtitle alignment and perceptual onset calibration.
+
+## Summary
+SylSnap solves perceptual subtitle lag in cinematic videos, lyric MVs, rap/fast-delivery tracks, and beat-synced narration. Instead of prescribing visual styles, it enforces a single-source-of-truth millisecond timeline: 16 kHz mono WAV prep, script-guided offline `faster-whisper` word timestamps, repeated-section symmetry checks, overlapping seam audits, and perceptual attack anticipation (`0.10-0.15s` global lead, `0.20-0.40s` phrase-final accent lead, `<= 0.06s` entrance reveal).
+
+## Key Files
+- [SKILL.md](https://github.com/Mingrui-Huang2001/syl-snap/blob/main/skills/syl-snap/SKILL.md): Core agent skill instructions, red lines, and verification gates.
+- [examples/syl_snap_align.py](https://github.com/Mingrui-Huang2001/syl-snap/blob/main/examples/syl_snap_align.py): Minimal standalone Python reference script (16 kHz resampling + prompt-guided `faster-whisper` + onset lead calibration -> `timeline.json` & `.srt`).
+- [README.md](https://github.com/Mingrui-Huang2001/syl-snap/blob/main/README.md): English overview and installation.
+- [README.zh-CN.md](https://github.com/Mingrui-Huang2001/syl-snap/blob/main/README.zh-CN.md): Simplified Chinese overview.
+- [CITATION.cff](https://github.com/Mingrui-Huang2001/syl-snap/blob/main/CITATION.cff): Citation metadata.

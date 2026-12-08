@@ -12,6 +12,8 @@ Raw speech-to-text timestamps (including Whisper `word_timestamps`) frequently l
 
 **SylSnap** is a **style-agnostic Agent Skill** that locks every word, split cue, and visual trigger to the exact acoustic onset of speech or vocals—without prescribing any visual typography, colors, or layout. Your unique visual aesthetic stays completely separate in your own project or NLE.
 
+![SylSnap Perceptual Onset Calibration (Before vs. After)](assets/onset-comparison.png)
+
 ## Core Pipeline
 
 1. **16 kHz Mono Audio Prep**: Resamples master audio to 16 kHz mono PCM WAV (preventing silent timestamp scaling bugs) with optional phase/gain-matched beat subtraction for dense mixes.
@@ -30,6 +32,17 @@ Copy [`skills/syl-snap/`](skills/syl-snap/) into your agent's skills directory:
 - **Antigravity**: `~/.gemini/config/plugins/<your-plugin>/skills/syl-snap/`
 - **Devin**: `%APPDATA%\Devin\skills\syl-snap\` (Windows) or `~/.config/devin/skills/syl-snap/`
 - **Claude Code / Cursor / Codex**: Drop `skills/syl-snap/SKILL.md` into your workspace or global skills folder.
+
+## Standalone Reference Script
+
+Even without an AI agent, you can run the minimal style-agnostic aligner directly:
+
+```bash
+pip install faster-whisper
+python examples/syl_snap_align.py input.mp4 --script transcript.txt --lead 0.12 --out-dir ./out
+```
+
+It extracts a 16 kHz mono WAV, runs script-guided `faster-whisper` word alignment, applies perceptual onset lead calibration, and writes both `timeline.json` (single source of truth) and `aligned.srt`.
 
 ## License
 
