@@ -53,7 +53,7 @@ Represent the verified timeline as a flat, tool-agnostic structure per cue:
 
 ### Deliverables (derive from the same timeline)
 1. **Standard sentence `.srt`** + **split-word/kinetic `.srt`** (UTF-8 with BOM `utf-8-sig` for cross-NLE compatibility).
-2. **Reference preview `.mp4`**: Burn the timed text onto the source video/audio for rapid ear-and-eye verification before final styling.
+2. **Reference preview `.mp4`**: Burn the timed text onto the source video/audio for rapid ear-and-eye verification before final styling. Use two-pass muxing (`libx264` `yuv420p` + royalty-free `libmp3lame` MP3 audio, **not** `aac`, plus `-movflags +faststart`) so the preview plays with audio directly inside VS Code / Electron built-in players.
 3. *(Optional)* **Transparent overlay `.mov` (ProRes 4444 `yuva444p10le`) or NLE draft copy**:
    - If rendering glow/shadow on an alpha track, blur **only the L-channel alpha mask** and composite pure RGB color—never draw semi-transparent dark backing boxes.
    - **Alpha cleanliness check**: Composite one stacked/multi-line frame onto a bright grey background (`#DCE1E8`) and verify zero dark boxes or grey fringes.
