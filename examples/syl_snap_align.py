@@ -3,8 +3,8 @@
 SylSnap Minimal Reference Aligner (Style-Agnostic)
 --------------------------------------------------
 Extracts 16 kHz mono PCM WAV via ffmpeg, runs script-guided faster-whisper
-word-level alignment, applies perceptual onset lead calibration ("attack
-anticipation"), and exports both a canonical timeline.json and an SRT file.
+word-level alignment, applies mode-aware perceptual onset calibration ("No Lag,
+No Early Jump"), and exports both a canonical timeline.json and an SRT file.
 
 Requirements:
     pip install faster-whisper
@@ -45,7 +45,7 @@ def align_audio(
     prompt_text: str,
     model_size: str = "small",
     language: str | None = None,
-    lead_sec: float = 0.12,
+    lead_sec: float = 0.02,
     min_dur_sec: float = 0.08,
     offline: bool = False,
 ) -> list[dict]:
@@ -126,10 +126,22 @@ def main() -> None:
     ap.add_argument("--out-dir", type=Path, default=Path("./syl_snap_out"), help="Output directory")
     ap.add_argument("--model", default="small", help="faster-whisper model size (default: small)")
     ap.add_argument("--lang", default=None, help="Language code, e.g. zh or en (default: auto)")
-    ap.add_argument("--lead", type=float, default=0.12, help="Global perceptual onset lead in seconds")
+    ap.add_argument(
+        "--mode",
+        choices=["hard", "fade"],
+        default="hard",
+        help="Entrance style preset: 'hard' (0.02s lead, zero early jump) or 'fade' (0.08s lead for faded entrances)",
+    )
+    ap.add_argument(
+        "--lead",
+        type=float,
+        default=None,
+        help="Explicit perceptual onset lead in seconds (overrides --mode preset)",
+    )
     ap.add_argument("--offline", action="store_true", help="Force local cached model only")
     args = ap.parse_args()
 
+    lead_sec = args.lead if args.lead is not None else (0.02 if args.mode == "hard" else 0.08)
     prompt_text = args.script.read_text(encoding="utf-8").strip() if args.script else ""
 
     with tempfile.TemporaryDirectory() as tmp:
@@ -140,7 +152,7 @@ def main() -> None:
             prompt_text=prompt_text,
             model_size=args.model,
             language=args.lang,
-            lead_sec=args.lead,
+            lead_sec=lead_sec,
             offline=args.offline,
         )
 

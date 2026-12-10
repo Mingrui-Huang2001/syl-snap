@@ -33,13 +33,13 @@ Lock every word, phrase split, and visual cue to the exact acoustic onset of spe
 1. **Repeated-section symmetry**: For songs or structured pieces with repeating sections (e.g., Chorus/Hook 1 vs. 2), compute the section period delta `Δt` and cross-check every word onset against its twin to immediately catch single-pass ASR drift or dropped syllables.
 2. **Overlapping seam spot-checks**: For fast-delivery, tongue-twister, or heavily linked passages, slice 6–10 s audio segments with 1–2 s overlap (`seam_*.mp3`) to audit tricky transitions without losing context.
 
-### Step 4: Perceptual Onset Calibration ("Attack Anticipation")
-Raw ASR `word.start` frequently lands in the **middle of a vowel**, especially on phrase-final or linked stressed words. Combined with slow visual fade-ins, viewers perceive subtitles as lagging behind the voice.
+### Step 4: Perceptual Onset Calibration ("No Lag, No Early Jump")
+Balance two competing perceptual failures: showing a word **after** it finishes feels sluggish, while showing a word **before** vocal phonation even starts feels jarring ("early jump / 抢跑"). Calibrate `t_in` based on the renderer's entrance style:
 
-Apply perceptual lead calibration before final export:
-- **Global onset lead**: Shift word/cue `t_in` earlier by **`0.10–0.15 s`** (typically 2–4 frames at 25/30 fps) to hit the consonant/vocal attack.
-- **Phrase-final & linked accents**: Pull trailing punchline words or slurred transitions earlier by **`0.20–0.40 s`** when ASR anchors late on the vowel tail.
-- **Snappy reveal budget**: Keep entrance opacity fade-in **`≤ 0.06 s`** (1–2 frames) so the glyph is readable at the moment of utterance, not after.
+- **Hard-cut / instant typewriter reveals (0 fade-in, e.g., pixel MV / crisp pop-in)**: Use a tight **`0.00–0.04 s`** (0–1 frame at 30 fps) lead to lock directly onto the consonant/vocal attack—**never** blindly apply a 0.10–0.15 s shift, which causes visible early jump before the syllable begins.
+- **Animated / faded entrances (fade-in 0.06–0.15 s)**: Shift `t_in` earlier by roughly **`0.06–0.12 s`** (matching the fade-in ramp so full legibility lands right on vocal onset, not before phonation).
+- **ASR vowel-tail drift only**: Only pull specific phrase-final or slurred words earlier (`0.15–0.30 s`) when playback inspection confirms ASR actually anchored late on the vowel tail rather than the onset.
+- **Snappy reveal budget**: Keep entrance opacity fade-in **`≤ 0.06 s`** (1–2 frames) whenever crisp sync is required.
 - **Boundary sanity**: Clamp `t_in ≥ 0`, enforce `t_in < t_out` with a minimum readable duration, and prevent accidental same-track overlaps after shifting.
 
 ---

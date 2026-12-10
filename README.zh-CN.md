@@ -21,10 +21,11 @@
 1. **16 kHz 单声道音频预处理**：强制重采样为 16 kHz 单声道 PCM WAV（规避采样率错配导致的时间轴缩放）；若混音过密且有独立伴奏，可选相位/增益对齐相减辅助观察人声能量段。
 2. **定稿文本引导的离线逐词时间戳**：将定稿歌词或口播稿作为 `initial_prompt` 喂给离线 `faster-whisper`（`word_timestamps=True`、`vad_filter=False`），配合 `HF_HUB_OFFLINE=1` + `local_files_only=True` 保证本机稳定极速推理。
 3. **结构对称校验与重叠接缝复核**：对歌曲/结构化重复段落按周期差 `Δt` 交叉核验；对快嘴和连读难段切 6–10 秒重叠接缝音频重点抽听。
-4. **「开口起音即现」感知提前校准**：
-   - 全局起音提前：`0.10–0.15s`（约 2–4 帧）贴紧声母起音瞬间；
-   - 句尾/连读重音词额外前拉：`0.20–0.40s`；
-   - 入场淡入压缩至 `≤ 0.06s`（1–2 帧），零拖影且校验无同轨重叠。
+4. **「不滞后、不抢跑」分档起音感知校准（No Lag, No Early Jump）**：
+   - **硬切直出 / 打字机卡点（0 淡入，如像素 MV、UI 气泡直弹）**：仅取 **`0.00–0.04s`**（0–1 帧）极微提前量锁死声母起音，严禁盲目套用 `0.10–0.15s` 导致未开口字先跳出的“抢跑感”；
+   - **带淡入/上浮动效入场（淡入 `0.06–0.15s`）**：前移 **`0.06–0.12s`** 抵消淡入爬坡，使字迹完全清晰瞬间恰好落在发声起音点；
+   - **仅针对实测元音尾漂移词纠偏**：仅在试听确认 ASR 确实锚定在句尾/连读元音后段时，单点前拉 `0.15–0.30s`；
+   - **利落显字预算**：需干脆卡点时入场淡入压缩至 `≤ 0.06s`（1–2 帧），并强制校验无同轨重叠。
 5. **单一权威时间轴多端同步导出**：由同一份毫秒级时间轴派生标准整句 `.srt`、拆词动感 `.srt`、叠底参考 `.mp4`，以及可选的透明通道 ProRes 4444 `.mov`（纯 L-通道独立模糊 + 亮灰底零黑底压力测试），且严禁覆盖原始素材或原剪辑草稿。
 
 ## 安装使用
@@ -41,7 +42,10 @@
 
 ```bash
 pip install faster-whisper
-python examples/syl_snap_align.py input.mp4 --script transcript.txt --lead 0.12 --out-dir ./out
+# 硬切直出字幕（默认 --mode hard -> 0.02s 提前量，零抢跑）
+python examples/syl_snap_align.py input.mp4 --script transcript.txt --mode hard --out-dir ./out
+# 带淡入动效字幕（--mode fade -> 0.08s 提前量，抵消淡入爬坡）
+python examples/syl_snap_align.py input.mp4 --script transcript.txt --mode fade --out-dir ./out
 ```
 
 脚本会自动抽取 16 kHz 单声道 WAV、用定稿文本引导 `faster-whisper` 逐词对齐、执行起音提前感知校准，并同步输出 `timeline.json`（单一真源时间轴）与 `aligned.srt`。
